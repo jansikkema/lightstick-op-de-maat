@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lightstick op de maat</title>
+<style>
+:root{color-scheme:dark;--bg:#15131b;--card:#211e2a;--line:#3b3548;--tx:#f3f0f8;--mut:#b3abc2;--ac:#c39bff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 48px}h1{font-size:1.5rem;margin:0 0 4px}p{margin:0 0 12px;color:var(--mut)}
+#bol{width:150px;height:150px;border-radius:50%;margin:20px auto 12px;background:#50208c;border:1px solid var(--line)}
+#maat{text-align:center;font-size:1.25rem;font-variant-numeric:tabular-nums}#uitleg{text-align:center;min-height:3em}
+section{border-top:1px solid var(--line);padding:16px 0}h2{font-size:1rem;margin:0 0 8px}
+.rij{display:flex;gap:8px;flex-wrap:wrap}button,select{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+button.h{background:var(--ac);color:#1b1028;border-color:var(--ac);font-weight:600}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}label{display:block;margin:12px 0 4px}input[type=range]{width:100%;accent-color:var(--ac);min-height:32px}
+select{width:100%}#rijtje{margin:12px 0}.kl{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.kl input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}.kl button{border:0;border-radius:0;min-width:44px;padding:0}
+#snel button{padding:8px 12px}#snel i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid #fff6}#naam{font:inherit;flex:1;min-width:150px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}#kstatus{min-height:1.5em;margin:8px 0 0}meter{width:100%;height:14px}#status{color:var(--tx);margin:10px 0 0}small{color:var(--mut)}
+.veld{font:inherit;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+#lijst{max-height:270px;overflow:auto;margin:8px 0}#lijst button{display:block;width:100%;text-align:left;margin-bottom:6px}#lijst small{display:block}#video{aspect-ratio:16/9;min-height:200px;width:100%;margin:12px 0;background:#000}#video iframe{width:100%;height:100%;border:0;display:block}
+#tik{width:100%;min-height:72px;touch-action:manipulation}#een,#opnieuw{touch-action:manipulation}a{color:var(--ac)}summary{min-height:44px;padding:10px 0;cursor:pointer}[hidden]{display:none!important}</style></head><body><main>
+<h1>Lightstick op de maat</h1><p>Voor de BTS lightstick Ver. 4. Kies een nummer op YouTube en de lamp speelt mee.</p>
+<div id="bol" role="img" aria-label="Voorbeeld van de kleur"></div>
+<div id="maat">Nog niet gestart</div><p id="uitleg"></p>
+<section><h2>1. Lightstick verbinden</h2>
+<p>Zet de lightstick uit. Houd daarna beide knoppen 2 seconden ingedrukt tot hij blauw knippert. Sluit de officiële app.</p>
+<div class="rij"><button class="h" id="verbind">Verbind lightstick</button><button id="kleuren" disabled>Test rood, groen, blauw</button></div>
+<p id="status" role="status">Niet verbonden. Zonder lightstick zie je de kleur hierboven.</p></section>
+<section><h2>2. Nummer kiezen</h2>
+<label for="zoek">Zoek een nummer of plak een YouTube-link</label><input id="zoek" type="search" class="veld" autocomplete="off" placeholder="Bijvoorbeeld: Butter">
+<div id="lijst" role="group" aria-label="Gevonden nummers"></div>
+<div id="video" hidden><div id="speler"></div></div><p id="nstatus" role="status"></p>
+<div id="maatblok" hidden><h2>Gelijkzetten met de muziek</h2>
+<p>Doe dit één keer per nummer. Tik 8 keer mee op de tel. Loopt de lamp later in het nummer uit de pas, tik dan daar nog eens 4 keer mee.</p>
+<button class="h" id="tik">Tik mee op de tel</button><div class="rij" style="margin-top:8px"><button id="een">Dit is tel 1</button><button id="opnieuw">Begin opnieuw</button></div>
+<p style="margin-top:8px"><small>"Dit is tel 1" bepaalt waar een lichtblok begint. Tik erop op de eerste tel van een couplet of refrein.</small></p></div>
+<details><summary>Muziek van een ander apparaat volgen</summary><p>De microfoon luistert dan mee en zoekt zelf de maat.</p>
+<div class="rij"><button id="mic">Start microfoon</button><button id="proef">Speel testritme</button></div>
+<label for="vol">Geluid dat binnenkomt</label><meter id="vol" min="0" max="1" value="0"></meter></details></section>
+<section><h2>3. Kleuren kiezen</h2><p id="pernr" hidden><small>Kleuren en lichtstijl worden bij dit nummer onthouden.</small></p>
+<label for="pal">Combinatie</label><select id="pal"></select>
+<div id="rijtje" class="rij" role="group" aria-label="Gekozen kleuren op volgorde"></div>
+<p><small>Tik op een kleur om hem aan te passen, of op × om hem weg te halen. Voeg hieronder kleuren toe, maximaal acht.</small></p>
+<div id="snel" class="rij" role="group" aria-label="Kleur toevoegen"></div>
+<label for="naam">Combinatie bewaren</label><div class="rij"><input id="naam" maxlength="30" placeholder="Bijvoorbeeld: Feest"><button id="bewaar">Bewaar</button><button id="wis" hidden>Verwijder combinatie</button></div>
+<p id="kstatus" role="status"></p></section>
+<section><h2>4. Afstellen</h2>
+<label for="voor">Eerder sturen: <span id="voorw"></span> ms</label><input type="range" id="voor" min="0" max="400" step="10">
+<small>Komt de kleur te laat? Schuif naar rechts. Te vroeg? Naar links.</small>
+<label for="stijl">Lichtstijl</label><select id="stijl"><option value="show">Show: blokken en flitsen, zoals in de video</option><option value="concert">Elke tel: aan op de tel, daarna uit</option><option value="vloeiend">Vloeiend: dimt tussen de tellen</option></select>
+<label for="verd">Kleuren verdelen (bij Show)</label><select id="verd"><option value="beurt">Om de beurt: elk blok de volgende kleur</option><option value="hoofd">Eerste kleur in blokken, de rest als flits</option></select>
+<label for="per">Nieuwe kleur (niet bij Show)</label><select id="per"><option value="1">Elke tel</option><option value="2">Om de tel</option><option value="4">Elke vier tellen</option></select>
+<label for="hel">Helderheid: <span id="helw"></span>%</label><input type="range" id="hel" min="20" max="100" step="5">
+<p style="margin-top:14px"><small>De lamp geeft hooguit drie lichtpulsen per seconde. Dat verkleint het risico bij fotosensitieve epilepsie, maar neemt het niet helemaal weg. De video komt van YouTube; daarvoor gelden de voorwaarden van Google. Microfoongeluid blijft op dit apparaat. Dit is een onofficieel fanproject. Nummerlijst en tempo's: <a href="https://github.com/KarlaMedina97/lightstick-bts-concert-sync">LumiParty</a> van Karla Medina (<a href="LICENTIE-LumiParty.txt">MIT-licentie</a>).</small></p></section>
+</main>
+<script id="kern">
+// Rekenkern zonder browserfuncties, zodat hij los te testen is.
+const N=1024,HOP=512;
+class Maat{
+  constructor(sr){this.sr=sr;this.fr=sr/HOP;this.len=Math.round(8*this.fr);this.env=new Float32Array(this.len);this.n=0;
+    this.buf=new Float32Array(N);this.prev=new Float32Array(N/2);this.win=Float32Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+    this.re=new Float64Array(N);this.im=new Float64Array(N);this.period=0;this.anker=0;this.conf=0;this.vast=false;this.rms=0;this.stil=0;this.mean=0}
+  fft(){const{re,im}=this;for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]]}}
+    im.fill(0);for(let L=2;L<=N;L<<=1){const a=-2*Math.PI/L,h=L>>1;for(let k=0;k<h;k++){const c=Math.cos(a*k),s=Math.sin(a*k);
+      for(let i=k;i<N;i+=L){const j=i+h,x=re[j]*c-im[j]*s,y=re[j]*s+im[j]*c;re[j]=re[i]-x;im[j]=im[i]-y;re[i]+=x;im[i]+=y}}}}
+  // blok: HOP samples, eind: tijdstip (s) van het laatste sample
+  blok(x,eind){
+    this.buf.copyWithin(0,HOP);this.buf.set(x,N-HOP);let e=0;for(const v of x)e+=v*v;this.rms=Math.sqrt(e/HOP);
+    for(let i=0;i<N;i++)this.re[i]=this.buf[i]*this.win[i];this.fft();
+    const hz=this.sr/N,top=Math.min(N/2,Math.floor(8000/hz)),laag=Math.ceil(160/hz);let f=0,fl=0;
+    for(let i=1;i<top;i++){const m=Math.log1p(20*Math.hypot(this.re[i],this.im[i])),d=m-this.prev[i];this.prev[i]=m;if(d>0){if(i<=laag)fl+=d;else f+=d}}
+    const flux=f/(top-laag)+fl/laag;this.mean+=(flux-this.mean)*.03;
+    this.env[this.n%this.len]=Math.max(0,flux-this.mean);this.n++;
+    this.tEnv=eind-N/2/this.sr; // midden van het venster
+    this.stil=this.rms<.0015?this.stil+1:0;
+    if(this.stil>this.fr*1.5){this.vast=false;this.conf=0;this.period=0}
+    else if(this.n>this.fr*3&&this.n%Math.round(this.fr/4)===0)this.schat()}
+  schat(){
+    const M=Math.min(this.n,this.len),v=new Float32Array(M);let mu=0;
+    for(let i=0;i<M;i++)mu+=v[i]=this.env[(this.n-M+i)%this.len];mu/=M;
+    const c=v.map(a=>a-mu),maxL=Math.min(M-20,Math.ceil(this.fr*60/70*4)+2),ac=new Float32Array(maxL+1);
+    let nul=1e-9;for(const a of c)nul+=a*a;nul/=M;
+    for(let l=8;l<=maxL;l++){let s=0;for(let i=l;i<M;i++)s+=c[i]*c[i-l];ac[l]=s/(M-l)/nul}
+    const at=l=>{const i=Math.floor(l),r=l-i;return i+1>maxL?0:ac[i]*(1-r)+ac[i+1]*r};
+    let best=-1,P=0,ruw=0;
+    for(let bpm=70;bpm<=179;bpm+=.5){const L=this.fr*60/bpm;let s=0,w=0;
+      for(let k=1;k<=4;k++)if(k*L<maxL){s+=at(k*L);w++}if(!w)continue;s/=w;
+      let q=s*Math.exp(-.5*(Math.log2(bpm/118)/.75)**2);
+      if(this.period&&Math.abs(L/this.fr/this.period-1)<.04)q*=1.25;
+      if(q>best){best=q;P=L;ruw=s}}
+    this.conf+=(ruw-this.conf)*.3;
+    // plaats van de tel: welke verschuiving raakt de meeste inzetten?
+    const lees=i=>{const a=Math.floor(i),r=i-a;return a<0||a+1>=M?0:v[a]*(1-r)+v[a+1]*r};
+    let bs=-1,ph=0,oud=-1;if(this.period)oud=(((this.tEnv-this.anker)/(P/this.fr))%1+1)%1*P;
+    for(let p=0;p<P;p+=.5){let s=0,w=1;for(let i=M-1-p;i>0;i-=P,w*=.94)s+=w*(lees(i)+.5*lees(i-1)+.5*lees(i+1));
+      if(oud>=0){let d=Math.abs(p-oud);d=Math.min(d,P-d)/P;if(d<.1)s*=1.25}
+      if(s>bs){bs=s;ph=p}}
+    const per=P/this.fr,nieuw=this.tEnv-ph/this.fr;
+    if(this.period&&Math.abs(per/this.period-1)<.04){ // rustig bijsturen
+      this.period+=(per-this.period)*.3;const k=Math.round((nieuw-this.anker)/this.period);
+      const vw=this.anker+k*this.period,d=nieuw-vw;this.anker=Math.abs(d)>.15*this.period?nieuw:vw+d*.4}
+    else{this.period=per;this.anker=nieuw}
+    this.vast=this.vast?this.conf>.06:this.conf>.1}
+  bpm(){return this.vast?60/this.period:0}
+  // laatste voorspelde tel op of vóór t
+  tel(t){return this.vast?this.anker+Math.floor((t-this.anker)/this.period)*this.period:null}
+}
+// Vast rooster voor een bekend nummer: tempo en één tel liggen vast, dus spoelen kan zonder zoeken.
+class Rooster{
+  constructor(bpm,anker=0){this.zet(bpm,anker);this.vast=true;this.stil=0;this.fr=1;this.rms=.1}
+  zet(bpm,anker){while(bpm>178)bpm/=2;while(bpm<60)bpm*=2;this.period=60/bpm;this.anker=anker}
+  bpm(){return 60/this.period}
+  tel(t){return this.anker+Math.floor((t-this.anker)/this.period)*this.period}
+}
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+// Bepaalt uit meetikken tempo en plaats van de tel. basis = {bpm, anker, begin}; begin is waar eerder is getikt.
+function uitTikken(tikken,basis,schatting){
+  const g=med(tikken.slice(1).map((t,i)=>t-tikken[i])),k=tikken.map(t=>Math.round((t-tikken[0])/g));
+  const n=k.length,mk=k.reduce((a,b)=>a+b)/n,mt=tikken.reduce((a,b)=>a+b)/n;let q=0,w=0;k.forEach((x,i)=>{q+=(x-mk)*(tikken[i]-mt);w+=(x-mk)**2});
+  let bpm=60/(q/w);const midden=P=>{const d=tikken.map(t=>{const x=(t-tikken[0])/P;return(x-Math.round(x))*P});return tikken[0]+med(d)};
+  if(basis?.begin!=null&&Math.abs(mt-basis.begin)>15){ // tweede plek in het nummer: tempo fijn bijstellen
+    const P=60/basis.bpm,m=midden(P),tellen=Math.round((m-basis.anker)/P);
+    if(tellen&&Math.abs(P*basis.bpm/bpm-P)/P<.08){const P2=(m-basis.anker)/tellen;if(Math.abs(P2/P-1)<.02)return{bpm:60/P2,anker:basis.anker,begin:basis.begin}}}
+  // eerste keer: tikken zijn te onnauwkeurig voor een heel nummer, dus kies het bekende of een heel tempo in de buurt
+  for(const f of[1,2,.5])if(schatting&&Math.abs(schatting*f/bpm-1)<.05){bpm=schatting*f;break}
+  if(!(schatting&&[1,2,.5].some(f=>bpm===schatting*f))&&Math.abs(Math.round(bpm)/bpm-1)<.01)bpm=Math.round(bpm);
+  return{bpm,anker:midden(60/bpm),begin:mt}}
+// Lichtshow in blokken, zoals een voorgeprogrammeerde show: 8 maten van 4 tellen.
+// Maat 1-3 en 5-7: 2 tellen aan met een korte knipper aan het eind, 2 tellen uit. Maat 4 en 8: korte flits per tel.
+class Show{
+  constructor(){this.n=-1;this.laatst=-9;this.per=0;this.anker=0;this.nul=0}
+  kleur(t,maat,palet,helder,beurt=false){
+    const uit=[0,0,0];if(maat.stil>maat.fr*.7){this.per=0;return uit}
+    if(maat.vast){this.per=maat.period;this.anker=maat.anker;this.gezien=t}
+    else if(!this.per||t-this.gezien>8){this.per=0;return palet[0].map(c=>Math.round(c*.12*helder))} // nog geen maat
+    const b=this.anker+Math.floor((t-this.anker)/this.per)*this.per;
+    if(maat instanceof Rooster){this.n=Math.round((b-this.anker)/this.per);this.nul=0;this.laatst=b}
+    // zelfde tel na bijsturing telt niet dubbel; een gemiste tel wordt ingehaald
+    if(b-this.laatst>this.per*.5){const d=(b-this.laatst)/this.per;this.n+=d<16?Math.max(1,Math.round(d)):1;this.laatst=b;this.start=t}
+    const pos=((this.n-this.nul)%32+32)%32,maatnr=pos>>2,tel=pos%4,x=Math.min(.999,Math.max(0,(t-this.laatst)/this.per));
+    const ronde=Math.floor((this.n-this.nul)/64),k=i=>palet[(((ronde+i)%palet.length)+palet.length)%palet.length];
+    // om de beurt: elk blok en elke losse flits krijgt de volgende kleur uit de rij
+    const telNr=this.n-this.nul,vol=Math.floor(telNr/16),m4=maatnr%4,bk=i=>{const q=vol*7+(m4===3?3+i:m4);return palet[((q%palet.length)+palet.length)%palet.length]};
+    let c=null;
+    if(maatnr%4===3){if(x*this.per<Math.min(.15,this.per*.35))c=beurt?bk(tel):k(maatnr===3?1:2)}
+    else if(tel<2){const v=(tel+x)/2;if(v<.76||(v>=.86&&v<.98))c=beurt?bk(0):k(0)}
+    return c?c.map(v=>Math.round(v*helder)):uit}
+  // de tel die nu klinkt wordt tel 1 van het patroon
+  telEen(t){if(this.per)this.nul=this.n+Math.round((t-this.laatst)/this.per)}
+}
+// Maakt van tellen een kleur; begrenst hard op één puls per 1/3 s.
+class Licht{
+  constructor(){this.laatst=-9;this.i=0;this.teller=0;this.hel=.35;this.vol=0;this.max=.01;this.t=0;this.puls=false}
+  kleur(t,maat,palet,per,helder,concert=true){
+    const dt=Math.min(.1,Math.max(0,t-this.t));this.t=t;this.max=Math.max(maat.rms,this.max*Math.exp(-dt/20),.004);
+    this.vol+=(Math.min(1,maat.rms/this.max)-this.vol)*(1-Math.exp(-dt/.8));
+    this.i%=palet.length;const b=maat.tel(t);this.puls=false;
+    // na een tel kan bijsturing hem iets verschuiven; dezelfde tel telt nooit dubbel
+    if(b!==null&&t-b<.12&&t-this.laatst>=Math.max(.334,maat.period*.6)){this.laatst=t;this.puls=true;if(this.teller++%per===0)this.i=(this.i+1)%palet.length}
+    if(b===null&&t-this.laatst>4){this.laatst=t;this.i=(this.i+1)%palet.length}
+    const doel=b===null?.25+.45*this.vol:.12+.88*Math.exp(-(t-this.laatst)/Math.max(.1,maat.period*.38))*(.55+.45*this.vol);
+    if(this.puls)this.hel=doel;else this.hel+=(doel-this.hel)*(1-Math.exp(-dt/(b===null?.5:.03)));
+    if(concert){ // vol aan op de tel, daarna helemaal uit tot de volgende tel
+      if(b!==null){const v=t-this.laatst,aan=Math.min(.16,maat.period*.3),uit=Math.min(.3,maat.period*.5);
+        this.hel=v<aan?.75+.25*this.vol:v<uit?(.75+.25*this.vol)*(1-(v-aan)/(uit-aan)):0}
+      else if(maat.stil>maat.fr*.7)this.hel=0;
+      else this.hel=Math.min(this.hel,.3)} // maat nog onbekend: zachte gloed
+    if(!this.rgb||this.puls)this.rgb=palet[this.i].slice();else if(b===null)this.rgb=this.rgb.map((c,k)=>c+(palet[this.i][k]-c)*(1-Math.exp(-dt/.8)));
+    return this.rgb.map(c=>Math.round(Math.max(0,Math.min(255,c*this.hel*helder))))}
+}
+</script>
+<script>
+const $=i=>document.getElementById(i),nu=()=>performance.now()/1000;
+const PAL={eigen:[[255,190,0],[0,255,60],[0,40,255]],video:[[0,255,60],[255,190,0],[255,0,0]],bora:[[140,30,255],[255,40,150],[70,60,255],[255,110,220]],regen:[[255,20,20],[255,140,0],[60,255,40],[0,200,255],[70,50,255],[255,0,170]],warm:[[255,30,10],[255,120,0],[255,30,100],[255,190,30]],koel:[[0,90,255],[0,230,200],[90,60,255],[40,220,255]]};
+let inst={voor:120,pal:'eigen',verd:'beurt',per:'1',hel:100,stijl:'show'};try{const o=JSON.parse(localStorage.lightstick||'{}');if(!localStorage.lightstick3)delete o.stijl;if(!localStorage.lightstick4)delete o.pal;localStorage.lightstick3=localStorage.lightstick4=1;Object.assign(inst,o)}catch{}
+// ---- Kleuren: vaste en eigen combinaties ----
+const NAMEN={eigen:'Eigen kleuren',video:'Groen, geel en rood',bora:'Paars en roze',regen:'Regenboog',warm:'Warm',koel:'Koel'};
+const SNEL={Rood:[255,0,0],Oranje:[255,90,0],Geel:[255,190,0],Groen:[0,255,60],Turquoise:[0,230,200],Blauw:[0,40,255],Paars:[140,30,255],Roze:[255,40,150],Wit:[255,255,255]};
+const geldig=k=>Array.isArray(k)&&k.length>0&&k.length<=8&&k.every(c=>Array.isArray(c)&&c.length===3&&c.every(v=>v>=0&&v<=255));
+let combi=[];try{const o=JSON.parse(localStorage.lightstickKleuren||'{}');if(geldig(o.eigen))PAL.eigen=o.eigen;combi=(o.combi||[]).filter(c=>c.naam&&geldig(c.kl))}catch{}
+const palet=()=>PAL[inst.pal]||combi.find(c=>'c:'+c.naam===inst.pal)?.kl||PAL.eigen;
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+function opslaan(){try{localStorage.lightstickKleuren=JSON.stringify({eigen:PAL.eigen,combi})}catch{}}
+function kies(p){inst.pal=p;try{localStorage.lightstick=JSON.stringify(inst)}catch{}teken();onthoud()}
+// aanpassen maakt altijd een eigen kopie; vaste en bewaarde combinaties blijven heel
+function pasAan(kl){PAL.eigen=kl.map(c=>c.slice());opslaan();kies('eigen')}
+function proefkleur(c){if(!maat&&!speelt&&!test){toon(c);if(ch)stuur(c)}}
+function teken(){
+  const s=$('pal');s.replaceChildren(...Object.keys(NAMEN).map(k=>new Option(NAMEN[k],k)),...combi.map(c=>new Option(c.naam,'c:'+c.naam)));
+  if(![...s.options].some(o=>o.value===inst.pal))inst.pal='eigen';s.value=inst.pal;$('wis').hidden=!inst.pal.startsWith('c:');
+  const kl=palet();$('rijtje').replaceChildren(...kl.map((c,i)=>{const d=document.createElement('div');d.className='kl';const n=document.createElement('input');n.type='color';n.value=hex(c);n.setAttribute('aria-label','Kleur '+(i+1)+' aanpassen');
+    const lees=()=>[1,3,5].map(j=>parseInt(n.value.slice(j,j+2),16));n.oninput=()=>proefkleur(lees());n.onchange=()=>{const k=kl.slice();k[i]=lees();pasAan(k)};
+    const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Kleur '+(i+1)+' weghalen');x.disabled=kl.length<2;x.onclick=()=>pasAan(kl.filter((_,j)=>j!==i));d.append(n,x);return d}));
+  for(const b of $('snel').children)b.disabled=kl.length>=8}
+for(const n in SNEL){const b=document.createElement('button'),i=document.createElement('i');i.style.background=hex(SNEL[n]);b.append(i,n);b.onclick=()=>{proefkleur(SNEL[n]);pasAan([...palet(),SNEL[n]])};$('snel').append(b)}
+$('bewaar').onclick=()=>{const n=$('naam').value.trim();if(!n)return $('kstatus').textContent='Geef de combinatie eerst een naam.';
+  const was=combi.some(c=>c.naam===n);combi=[...combi.filter(c=>c.naam!==n),{naam:n,kl:palet().map(c=>c.slice())}];opslaan();$('naam').value='';kies('c:'+n);$('kstatus').textContent=n+(was?' is bijgewerkt.':' is bewaard.')};
+$('wis').onclick=()=>{const n=inst.pal.slice(2);PAL.eigen=palet().map(c=>c.slice());combi=combi.filter(c=>c.naam!==n);opslaan();kies('eigen');$('kstatus').textContent=n+' is verwijderd. De kleuren staan nog bij Eigen kleuren.'};
+let test=false,maat=null,speelt=false,nr=null,klaar=false;function onthoud(){if(klaar&&nr)bewaarNr()}teken();
+for(const k in inst){if(!$(k))continue;$(k).value=inst[k];const f=()=>{inst[k]=$(k).value;if(k==='pal')teken();if($(k+'w'))$(k+'w').textContent=inst[k];try{localStorage.lightstick=JSON.stringify(inst)}catch{}onthoud()};$(k).oninput=f;f()}klaar=true;
+
+// ---- Bluetooth: alleen de gewone kleuropdracht (ff01), nooit iets anders ----
+const B='-0000-1000-8000-00805f9800c4',DIENST='0001fe01'+B,KLEUR='0001ff01'+B;
+let stick=null,ch=null,wacht=null,bezig=false,vorige='',fouten=0,herstel=false;
+const status=s=>$('status').textContent=s;
+async function open(){const s=await stick.gatt.connect();ch=await(await s.getPrimaryService(DIENST)).getCharacteristic(KLEUR);vorige='';fouten=0;$('kleuren').disabled=false;status('Verbonden met '+(stick.name||'lightstick')+'.')}
+async function weg(){ch=null;$('kleuren').disabled=true;if(herstel)return;herstel=true;
+  for(let i=1;i<=5&&!ch;i++){status(`Verbinding weg. Opnieuw proberen (${i} van 5)…`);await new Promise(r=>setTimeout(r,800*i));try{await open()}catch{}}
+  herstel=false;if(!ch)status('Verbinding mislukt. Zet de lightstick opnieuw in Bluetooth-stand en klik op Verbind.')}
+$('verbind').onclick=async()=>{
+  if(!navigator.bluetooth)return status('Deze browser ondersteunt geen Bluetooth. Gebruik Chrome of Edge op een laptop of Android, of Bluefy op een iPhone.');
+  try{const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BTS_V4'},{namePrefix:'BBOMB-'}],optionalServices:[DIENST]});
+    if(d!==stick){d.addEventListener('gattserverdisconnected',weg)}stick=d;status('Verbinden…');await open()}
+  catch(e){status(e.name==='NotFoundError'?'Geen lightstick gekozen.':'Verbinden lukt niet: '+e.message)}};
+async function stuur(rgb,zacht){wacht=[...rgb,zacht?1:0];if(bezig)return;bezig=true;
+  while(wacht&&ch){const p=wacht;wacht=null;const k=p.slice(0,3).join();if(k===vorige)continue;const c=ch,t0=performance.now();
+    try{await(c.writeValueWithResponse?c.writeValueWithResponse(new Uint8Array(p)):c.writeValue(new Uint8Array(p)));vorige=k;fouten=0}
+    catch{if(++fouten>=5&&ch===c){fouten=0;stick.gatt.disconnect()}}
+    await new Promise(r=>setTimeout(r,Math.max(0,33-(performance.now()-t0))))}
+  bezig=false}
+$('kleuren').onclick=async()=>{if(test)return;test=true;for(const[n,c]of[['rood',[255,0,0]],['groen',[0,255,0]],['blauw',[0,0,255]]]){status('De lightstick hoort nu '+n+' te zijn.');toon(c);stuur(c);await new Promise(r=>setTimeout(r,1500))}test=false;status('Kleurtest klaar.')};
+
+// ---- Geluid ----
+let ctx=null,licht=null,show=null,stroom=null,klok=0,slot=null,versie=0;
+async function luister(maakBron,horen){
+  yt?.pauseVideo?.();speelt=false;await stop();const mijn=++versie;const c=ctx=new AudioContext();
+  try{const url='data:text/javascript,'+encodeURIComponent(`registerProcessor('blok',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(${HOP});this.i=0}process(I){const x=I[0];if(x.length){for(let k=0;k<x[0].length;k++){let s=0;for(const c of x)s+=c[k];this.b[this.i++]=s/x.length;if(this.i===${HOP}){this.port.postMessage([this.b.slice(),(currentFrame+k)/sampleRate]);this.i=0}}}return true}})`);
+    await c.audioWorklet.addModule(url);const bron=await maakBron(c);
+    if(mijn!==versie){return}
+    const m=maat=new Maat(c.sampleRate);licht=new Licht();show=new Show();klok=Infinity;const w=new AudioWorkletNode(c,'blok');
+    // vaste omrekening audioklok naar schermklok: de snelst bezorgde blokken bepalen het verschil
+    w.port.onmessage=e=>{const[x,t]=e.data,v=nu()-t;klok=Math.min(klok+2e-6,v);m.blok(x,t)};
+    bron.connect(w);const dood=c.createGain();dood.gain.value=0;w.connect(dood).connect(c.destination);if(horen)bron.connect(c.destination);
+    await c.resume();try{slot=await navigator.wakeLock?.request('screen')}catch{}
+  }catch(e){if(mijn===versie)await stop();throw e}}
+async function stop(){versie++;if(ctx){if(ch)stuur([0,0,0]);toon([0,0,0])}stroom?.getTracks().forEach(t=>t.stop());stroom=null;const c=ctx;ctx=maat=licht=null;slot?.release().catch(()=>{});slot=null;if(c)await c.close().catch(()=>{});
+  $('mic').textContent='Start microfoon';$('proef').textContent='Speel testritme';$('maat').textContent='Gestopt';$('uitleg').textContent='';$('vol').value=0}
+let modus='';
+async function wissel(m,start){const was=ctx&&modus===m;if(was)return stop();modus=m;for(const b of['mic','proef'])$(b).disabled=true;
+  try{await start();$(m).textContent=m==='mic'?'Stop microfoon':'Stop testritme'}
+  catch(e){$('maat').textContent='Starten lukt niet';$('uitleg').textContent=e.name==='NotAllowedError'?'De microfoon is geblokkeerd. Sta hem toe bij het slotje naast de adresbalk.':e.message}
+  for(const b of['mic','proef'])$(b).disabled=false}
+$('mic').onclick=()=>wissel('mic',()=>luister(async c=>{stroom=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});stroom.getAudioTracks()[0].onended=()=>stop();return c.createMediaStreamSource(stroom)}));
+$('proef').onclick=()=>wissel('proef',()=>luister(async c=>{const sr=c.sampleRate,L=Math.round(sr*.5),b=c.createBuffer(1,L*4,sr),d=b.getChannelData(0);
+  for(let k=0;k<4;k++)for(let i=0;i<L;i++){const t=i/sr;d[k*L+i]=.5*Math.sin(2*Math.PI*(50*t+6*(1-Math.exp(-t*30))))*Math.exp(-t*12)+(k%2?.2*(Math.random()*2-1)*Math.exp(-t*25):0)}
+  const s=c.createBufferSource();s.buffer=b;s.loop=true;s.start();return s},true));
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&ctx){ctx.resume();try{slot=await navigator.wakeLock?.request('screen')}catch{}}});
+
+
+function toon(c){$('bol').style.background=`rgb(${c})`}
+let txt=0;
+// ---- YouTube ----
+const NRS=[["No More Dream","BTS","rBG5L7UsUxA",84],["We Are Bulletproof Pt.2","BTS","lE9lkSdtZeQ",95],["We Are Bulletproof Pt.2 (Dance Practice)","BTS","bV9Svms-LYY",95],["We Are Bulletproof Pt.2 + No More Dream (Practice Record)","BTS","_vJIzDBvPKU",95],["Boy In Luv","BTS","LHHjp3IMjMk",122],["Come Over (Lyric Video)","BTS","MEoxtFRfPoc",100],["Danger","BTS","bagj78IQ3l0",123],["War of Hormone","BTS","XQmpVHUi-0A",122],["Danger (Dance Practice)","BTS","vJwHIpEogEY",123],["War of Hormone (Dance Practice)","BTS","JumcC5jFcQc",122],["Danger (Practice Record)","BTS","bs8SfZdb4us",123],["No More Dream (Japanese ver.)","BTS","Q3n6wMdqnhk",84],["Boy In Luv (Japanese ver.)","BTS","ocqCmfw145A",122],["Danger (Japanese ver.)","BTS","rdLkxbjK9aM",123],["Hug me (cover de Jung Joon Il, con j-hope)","V","tv_HQ-0upns",76],["It's Beginning to Look a Lot Like Christmas (cover de Michael Bublé)","V","QH4mCEanwKI",96],["I NEED U","BTS","jjskoRh8GTE",79],["DOPE","BTS","BVwAVbKYYeM",125],["DOPE (Dance Practice)","BTS","NnbIIXNPtPU",125],["I NEED U (Dance Practice)","BTS","hvUZb9NT7EY",79],["I NEED U (Practice Record)","BTS","1uVwfEl63xo",79],["Boyz with Fun (Practice Record)","BTS","8I9d5ZFKMCM",118],["RUN","BTS","wKysONrSmew",128],["RUN (Dance Practice)","BTS","9S3ZhJGv8JM",128],["Butterfly (Practice Record)","BTS","jucstn9Uonk",75],["FOR YOU","BTS","TTG6nxwdhyA",96],["I NEED U (Japanese ver.)","BTS","LYAcYSmaLoc",79],["Perfect Man (cover de SHINHWA)","BTS","AMMx1hOwH-4",130],["As I Told You (cover de Kim Sung Jae)","BTS","inNYQUC6dFs",112],["Do You","RM","0XAxf8aFtL4",90],["Joke","RM","TfenCTabhDY",92],["Awakening","RM","JKBM9y3EuDQ",80],["FIRE","BTS","ALj5MKjy2BU",168],["Save ME","BTS","GZjt_sA2eso",112],["Epilogue: Young Forever","BTS","LbvE0FV_70U",87],["FIRE (Dance Practice)","BTS","sWuYspuN6U8",168],["Blood Sweat & Tears","BTS","hmE9f-TEutc",93],["Boy Meets Evil (Comeback Trailer)","BTS","iJJSh-eEdRk",90],["Blood Sweat & Tears (Dance Practice)","BTS","v8z1TtlY1no",93],["Agust D","SUGA","3Y_Eiyg4bfk",87],["Spring Day","BTS","xEeFrLSkMm8",107],["Not Today","BTS","9DwzBICPhdM",110],["Spring Day (M COUNTDOWN)","BTS","cMqmnhgNLXY",107],["Not Today (Dance Practice)","BTS","_PwYjNh1bww",110],["Spring Day (Dance Practice)","BTS","_AlODdAInRY",107],["Spring Day (Dance Practice, Lovely ver.)","BTS","8ZbPyzh3pio",107],["DNA","BTS","MBdVXkSdhwU",130],["MIC Drop (Steve Aoki Remix)","BTS","kTlv5_Bs8aw",85],["Serendipity (Comeback Trailer)","BTS","BEMaH9Sm3lQ",89],["DNA (M COUNTDOWN)","BTS","XPTx4BjdyV4",130],["DNA (Dance Practice)","BTS","GEIU_7v40Dw",130],["MIC Drop (Dance Practice, MAMA ver.)","BTS","eRkpkveBWyo",85],["Blood Sweat & Tears (Japanese ver.)","BTS","7OX7dIRReSA",93],["We Don't Talk Anymore (cover de Charlie Puth, con Jung Kook)","Jimin","RbctNBlXBJc",100],["Lost Stars (cover de Adam Levine)","Jung Kook","VLzRQCIZrmE",84],["The Christmas Song (cover de Nat King Cole)","Jung Kook","fjTvhaDsRDg",70],["Let There Be Love (cover de Oasis, BBC Live Lounge)","Jung Kook","2davNWu3mr4",76],["Change (with Wale)","RM","9rAyprZdo7o",95],["Euphoria","BTS","kX0vO4vlJuU",105],["FAKE LOVE","BTS","7C2z4GqqS5E",78],["Singularity (Comeback Trailer)","BTS","p8npDG2ulKQ",78],["FAKE LOVE (Inkigayo)","BTS","eqMd15DLttY",78],["FAKE LOVE (Dance Practice)","BTS","nQySbNGu4g0",78],["Airplane pt.2 (Practice Record)","BTS","U2cgZLs-3Ag",104],["Airplane pt.2 (Summer ver., Saipan)","BTS","uxzxFPvUJAM",104],["Anpanman (Practice Record)","BTS","gEzOk284TDg",140],["Anpanman (TODAY Citi Music Series)","BTS","EFHeeRIDAsg",140],["IDOL","BTS","pBuZEGYXA6E",126],["Epiphany (Comeback Trailer)","BTS","fIkZOLsnoqY",83],["IDOL (feat. Nicki Minaj)","BTS","K1scjjbfNsk",126],["IDOL (The Tonight Show)","BTS","D_nyuB8GbM8",126],["IDOL (2018 MAMA)","BTS","j9Swo2ckNs4",126],["IDOL (Dance Practice)","BTS","bhWXw56puNY",126],["Airplane pt.2 (Japanese ver.)","BTS","CxnJf0tWu48",104],["Waste It On Me","BTS","G7UWsXZbUkQ",96],["forever rain","RM","Cvb76hBX_Oc",80],["seoul (prod. HONNE)","RM","F8wI5ZosdRA",90],["Daydream","j-hope","OK3GJ0WIQ8s",105],["Blue Side","j-hope","OZD_EU_hMUQ",90],["Boy With Luv (feat. Halsey)","BTS","XsX3ATc3FbA",120],["Make It Right (feat. Lauv)","BTS","eXBu09fwe3I",106],["Persona (Comeback Trailer)","BTS","M9Uy0opVF3s",79],["Boy With Luv (Music Bank)","BTS","S9WAPGF3jJk",120],["HOME (The Tonight Show)","BTS","2rcKpY-4QBI",113],["Boy With Luv (Dance Practice)","BTS","CzvfbRbEjww",120],["Dionysus (Dance Practice)","BTS","QmgcyLozkbQ",176],["Dionysus (2019 MMA, Dance Practice)","BTS","bccr1BwNI0Y",176],["Dionysus (2019 MMA Intro, Dance Practice)","BTS","GYs4bRYZxIA",176],["Persona + Boy In Luv + Boy With Luv + Mikrokosmos + Dionysus (2019 MMA)","BTS","k-0v1fNVdas",120],["Lights","BTS","eaUpme4jalE",75],["Heartbeat (BTS WORLD OST)","BTS","aKSxbt-O6TA",87],["Chicken Noodle Soup (feat. Becky G)","j-hope","i23NEQEFpgQ",95],["Chicken Noodle Soup (2021 MUSTER SOWOOZOO)","j-hope","OHUsPiXfcfM",95],["Winter Bear","V","pk7ESz6vtyA",70],["Snow Flower (feat. Peakboy)","V","2nY0spA5UL4",82],["ON","BTS","mPVDGOVjRQ0",106],["Black Swan","BTS","0lapF4DQPKQ",93],["ON (Kinetic Manifesto Film)","BTS","gwMa6gpoE9I",106],["Black Swan (Art Film)","BTS","vGbuUFRdYqU",93],["ON (Grand Central, The Tonight Show)","BTS","MZh-w2nysuI",106],["ON (Dance Practice)","BTS","VkuEzN8IS_o",106],["Black Swan (Dance Practice)","BTS","fTS1jAhWPbw",93],["ON (2020 MAMA, Dance Practice)","BTS","81sNq45I48s",106],["Black Swan + ON + Life Goes On + Dynamite (2020 MMA)","BTS","PtaP4UkZKyc",106],["Stay Gold","BTS","9IHwqdz8Xhw",89],["Daechwita","SUGA","qGjAWJ2zWWI",86],["Christmas Love","Jimin","LDPSNwJPnGY",96],["eight (IU, prod. & feat. SUGA)","SUGA","TgOu00Mf3kI",120],["Blueberry Eyes (MAX feat. SUGA)","SUGA","xcoEL6XwCN4",96],["Over the Horizon (arreglo de SUGA)","SUGA","0IR2dYcyTCs",80],["Abyss","Jin","aqtSOksH-NE",72],["Super Tuna (Special Video)","Jin","ArHGiOxYwHM",128],["Super Tuna (Special Performance Video)","Jin","cQA7VKSvXFM",128],["Life Goes On","BTS","-5q5mZbe3V8",81],["Dynamite","BTS","gdZLi9oWNZg",114],["Dynamite (B-side)","BTS","BV2FdDmGiW0",114],["Dynamite (Choreography ver.)","BTS","BflFNMl_UWY",114],["Dynamite (Tropical Remix, GMA)","BTS","kqTPopwFC3E",114],["Dynamite (63rd GRAMMY Awards)","BTS","jWRMXiHhDjc",114],["Life Goes On + Dynamite (The Late Late Show)","BTS","IDIiFj_q1Sc",81],["Dynamite (Dance Practice, Cute & Lovely ver.)","BTS","WhDsAW1ZzZ8",114],["Dynamite (Dance Practice)","BTS","CN4fffh7gmk",114],["Dynamite (2020 MMA Dance Break Practice)","BTS","uBZXCkwCKxw",114],["Dynamite (America's Got Talent 2020)","BTS","e81ad5MpfQ0",114],["Dynamite (SiriusXM Hits 1)","BTS","wdIwZnYuXu4",114],["Sing 'Dynamite' with me","BTS","JvjvbBDqdgw",114],["Sing 'Dynamite' with me (feat. ARMY)","BTS","e07LQnuHKnI",114],["Sing 'Dynamite' with me (Holiday Remix)","BTS","y8pTFwksO7s",114],["Life Goes On (Video Call ver., RM)","BTS","oz9xoFyZnDo",81],["Life Goes On (in the forest ver.)","BTS","yKJOiVU_q7A",81],["Film out","BTS","zFT3f9biz68",76],["Butter","BTS","WMweEpGlu_U",110],["Permission to Dance","BTS","CuklIb9d3fI",125],["Butter (Hotter Remix)","BTS","YLXfyHsfFz0",110],["Butter (Billboard Music Awards)","BTS","T7lhGz6Bfik",110],["Butter (The Tonight Show)","BTS","dnpC9YaosIY",110],["Permission to Dance (ONGAKUNOHI 2021)","BTS","AVXvYqP_BKA",125],["Permission to Dance (ONU, Asamblea General)","BTS","9SmQOZWNyWE",125],["Butter (Dance Practice)","BTS","ujf3iJoWgrM",110],["Permission to Dance (Dance Practice)","BTS","0xSFPome3Tc",125],["Butter (Special Performance Video)","BTS","DbXMjAYSa68",110],["Butter (feat. Megan Thee Stallion) (Special Performance Video)","BTS","IkeZX2hnoOk",110],["Butter (64th GRAMMY Awards)","BTS","HbkBVxU5K5A",110],["Butter (SiriusXM Hits 1)","BTS","DSEO6BAh3kw",110],["Butter (MUSIC BLOOD)","BTS","eMCTbqy-g4Q",110],["Butter (FNS MUSIC FESTIVAL)","BTS","oN8JeU3G4fM",110],["Butter (The Tonight Show, BANGTANTV)","BTS","xPG0yUm2giQ",110],["Permission to Dance (Global Citizen Live)","BTS","DYvrG_X5l8k",125],["Permission to Dance (UNGA SDG Moment, Extended ver.)","BTS","U0gaYpGfKRo",125],["Permission to Dance (The Tonight Show)","BTS","fghFXQJQY2M",125],["Permission to Dance (BBC Radio 1 Live Lounge)","BTS","qXYfp5XKPoA",125],["My Universe","BTS","3YqPKLZF_WU",105],["My Universe (Live at the AMAs)","BTS","9L3aw9PfDpw",105],["Yet To Come","BTS","kXpOEzNZ8hQ",87],["Run BTS (Dance Practice)","BTS","aqW4xXUgmno",128],["Yet To Come ('Proof' Live)","BTS","RS2zY3VedHc",87],["Run BTS (Yet To Come in BUSAN)","BTS","Cb70gcTVvYI",128],["Born Singer","BTS","TbjUXK2M5n8",90],["Born Singer (2013)","BTS","2XsP4I9ds4c",90],["Bad Decisions","BTS","BGNkkVrJZks",124],["My You","Jung Kook","_yTP_L8fC-k",76],["That That (PSY prod. & feat. SUGA)","SUGA","8dJyRm2jJ-U",130],["Left and Right (Charlie Puth feat. Jung Kook)","Jung Kook","a7GITgqwDVg",95],["MORE","j-hope","pKdBFeewZYE",100],["Arson","j-hope","QmpTkkaKYSU",90],["Future (Visualizer)","j-hope","Fh2PTrTaxv0",105],["= (Equal Sign) (Visualizer)","j-hope","_hNuNiNhcI4",90],["Future (Lollapalooza 2022)","j-hope","Rlcep6K2Ql0",105],["Trivia 起: Just Dance (Lollapalooza 2022)","j-hope","K6VJb9aBMQk",110],["Rush Hour (Crush feat. j-hope)","j-hope","PS0qkO5qty0",100],["Dreamers (feat. Fahad Al Kubaisi)","Jung Kook","IwzkfMmNMpM",95],["Dreamers (Ceremonia de apertura Qatar 2022)","Jung Kook","jEdfjuG0Fx4",95],["The Astronaut","Jin","c6ASQOwKkhk",120],["The Astronaut (with Coldplay, Buenos Aires)","Jin","FqmYc62HUec",120],["Wild Flower (with youjeen)","RM","u18be_kRmC0",75],["Still Life (with Anderson .Paak)","RM","2vfmL4q2koo",105],["RM Live in Seoul (Rolling Hall)","RM","6ZIh3ZLbUv8",90],["Take Two (Live Clip)","BTS","owjVpYCmwcg",80],["Set Me Free Pt.2","Jimin","UaywgAqcLxI",100],["Like Crazy","Jimin","nOI67IDlNMQ",120],["VIBE (TAEYANG feat. Jimin)","Jimin","cXCBiF67jLM",110],["Haegeum","SUGA","iy9qZR_OGa0",88],["People Pt.2 (feat. IU)","SUGA","uVD-YgzDzyY",89],["Haegeum (The Tonight Show)","SUGA","4PU4ofbSZZU",88],["Haegeum (Dance Practice)","SUGA","0zN2YxoPnD8",88],["Haegeum (Live Clip, full ver.)","SUGA","lBRuBQZc-70",88],["on the street (with J. Cole)","j-hope","r6WbbU_lLCA",83],["Love Me Again","V","HYzyRHAHJl8",93],["Slow Dancing","V","eI0iTRS0Ha8",81],["Rainy Days","V","yTsINmrAK4I",80],["Blue","V","sIh9_cNCwPc",86],["Love Me Again (Band Session)","V","r2rZXrsBAfE",93],["Slow Dancing (Band Session)","V","gPo-G0cSy-0",81],["Seven (feat. Latto)","Jung Kook","QU9c0053UAU",125],["3D (feat. Jack Harlow)","Jung Kook","mHNCM-YALSA",108],["Standing Next to You","Jung Kook","UNo0TG9LwwI",106],["Hate You (Visualizer)","Jung Kook","tAcKfnf0zv4",80],["Seven (feat. Latto) (Performance Video)","Jung Kook","1QYBiNRu1ok",125],["Seven (iHeartRadio LIVE)","Jung Kook","6gefJSC0-p0",125],["Seven (BBC Radio 1 Live Lounge)","Jung Kook","f6-GWc6TeXI",125],["3D (feat. Jack Harlow) (Official Live Performance Video)","Jung Kook","Z3x9i7njCCo",108],["Jung Kook Live at TSX, Times Square","Jung Kook","geHuX7E3NX8",115],["Closer Than This","Jimin","zzKV_T9ybe8",90],["NEURON","j-hope","z4Rg_VgOlJU",95],["Never Let Go (Lyric Video)","Jung Kook","J_n4Ysi5iUM",92],["LOST!","RM","kq6UVL3H6SI",120],["Come back to me","RM","NrfikKxF4Ps",74],["Groin","RM","ChAXAFqzBpw",110],["ㅠㅠ (Credit Roll)","RM","p6w64hIPloI",95],["Nuts (Live Video)","RM","z7FiZTE1NiI",100],["Smeraldo Garden Marching Band (feat. Loco)","Jimin","LIER2z3DBe8",108],["Who","Jimin","Av9DvtlJ9_M",120],["Be Mine (English Version) (Visualizer)","Jimin","MYrZ5T3jFmA",105],["Rebirth + Slow Dance (feat. Sofia Carson) (Live Clip)","Jimin","pI9vHl-cyuI",100],["Who (Acoustic Remix) (Visualizer)","Jimin","BKRfGu7qWM4",120],["Who (The Tonight Show)","Jimin","rXqu2gwO0T0",120],["FRI(END)S","V","62peQdQv4uo",92],["Winter Ahead (with PARK HYO SHIN)","V","HAWYOuMGkK0",72],["FRI(END)S (Live Film)","V","8ZyYO8OmscI",92],["I'll Be There","Jin","PWjZ3p1jNho",130],["Running Wild","Jin","uoHol5Dr_go",118],["I'll Be There (Live Clip)","Jin","1RlXJJKpMSo",130],["Running Wild (Live Clip)","Jin","buaBdxY0H5E",118],["Sweet Dreams (feat. Miguel)","j-hope","kW1e8NtdW90",85],["MONA LISA","j-hope","ECqGCH1TfLY",105],["Killin' It Girl (feat. GloRilla)","j-hope","q9leDzlNEaY",115],["lock / unlock + i wonder… (Lollapalooza Berlin 2025)","j-hope","WrFpJ_1wMJU",100],["Killin' It Girl (Stage CAM, HOPE ON THE STAGE)","j-hope","g_jMGL39ElQ",115],["Killin' It Girl (Solo Version) (Lollapalooza Berlin 2025)","j-hope","yAmX8ahRIPs",115],["Trivia 起: Just Dance (Lollapalooza Berlin 2025)","j-hope","WwKJc_z_GUY",110],["j-hope Live @ Lollapalooza Berlin 2025 (Full Performance)","j-hope","-YCex08v-UQ",105],["Don't Say You Love Me","Jin","o7BcyAd6rqg",82],["Don't Say You Love Me @ Seongsu (Live Clip)","Jin","k7xcVbxN-eM",82],["Close to You (When the Stars Gossip OST)","Jin","NFeI7hJvfeA",76],["SWIM","BTS","b4iVv91Z6lY",100],["Hooligan","BTS","diBO0gMuTXo",120],["2.0","BTS","_gyultVTesk",110],["NORMAL","BTS","GEk4jHwfFTA",100],["Merry Go Round","BTS","eJXL4-4m5nY",105],["SWIM (Performance Video)","BTS","h-Y97xErGL8",100],["2.0 (Dance Practice)","BTS","A1nu9jg6ciY",110],["NORMAL (Live Clip)","BTS","Hb06Iem3FWg",100],["SWIM (Live Clip I, Sunhyewon ver.)","BTS","Ztbv7ChTQRM",100],["SWIM (Live Clip II, Swimming Pool ver.)","BTS","om6HdemgTKQ",100],["2.0 (Stage CAM, iHeartRadio Music Festival 2026)","BTS","xnfSjN6bBg8",110],["Hooligan (Dance Practice)","BTS","qWDNVP1pb48",120],["SWIM (Dance Practice)","BTS","uYcNZLJ3KmU",100],["SWIM with Jin (Alternative Rock Remix) (Visualizer)","BTS","o7V0iD8cAaI",100],["SWIM with j-hope (Afrobeat Remix) (Visualizer)","BTS","OzMc0PAA5HQ",105],["SWIM with Jimin (Slow Jam R&B Remix) (Visualizer)","BTS","DfnDEzl2APE",90]];
+let boek={};try{boek=JSON.parse(localStorage.lightstickNummers||'{}')}catch{}
+let yt=null,apiP=null,rooster=null,ytShow=new Show(),ytLicht=new Licht(),ruw=-1,basisPos=0,basisT=0,vorigePos=0,tikken=[];
+const nstatus=s=>$('nstatus').textContent=s;
+const info=id=>NRS.find(n=>n[2]===id)||(boek[id]?.titel?[boek[id].titel,'Eigen link',id,0]:null);
+function bewaarNr(){const b=boek[nr]||(boek[nr]={});Object.assign(b,{stijl:inst.stijl,verd:inst.verd,per:inst.per,pal:inst.pal,kl:palet().map(c=>c.slice())});schrijfBoek()}
+function schrijfBoek(){try{localStorage.lightstickNummers=JSON.stringify(boek)}catch{}}
+const linkId=s=>{const m=s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/);return m&&m[1]};
+const kaal=s=>s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N} ]/gu,'');
+function lijst(){const q=$('zoek').value.trim(),id=linkId(q),L=$('lijst');L.replaceChildren();
+  const knop=(titel,sub,doel)=>{const b=document.createElement('button'),k=document.createElement('small');b.append(titel);k.textContent=sub;b.append(k);b.onclick=()=>laad(doel);L.append(b)};
+  if(id)return knop(info(id)?.[0]||'Speel deze YouTube-video',info(id)?.[1]||'Eigen link',id);
+  const eigen=Object.keys(boek).filter(i=>boek[i].titel&&!NRS.some(n=>n[2]===i)).map(info),alle=[...eigen,...NRS],w=kaal(q).split(' ').filter(Boolean);
+  const r=w.length?alle.filter(n=>{const x=kaal(n[0]+' '+n[1]);return w.every(y=>x.includes(y))}):[...Object.keys(boek).map(info).filter(Boolean).reverse()];
+  if(!r.length){const p=document.createElement('p');p.textContent=w.length?'Niets gevonden. Plak een YouTube-link om een ander nummer te gebruiken.':'Er staan '+NRS.length+' officiële video\'s in de lijst.';return L.append(p)}
+  for(const n of r.slice(0,40))knop(n[0]+(boek[n[2]]?.anker!=null?' ✓':''),n[1]+(boek[n[2]]?.anker!=null?' · gelijkgezet':''),n[2])}
+$('zoek').oninput=lijst;lijst();
+function api(){return apiP??=new Promise((ok,nee)=>{const s=document.createElement('script'),fout=()=>{apiP=null;s.remove();nee(new Error('YouTube is niet bereikbaar. Controleer je internet.'))};const w=setTimeout(fout,15000);
+  window.onYouTubeIframeAPIReady=()=>{clearTimeout(w);ok()};s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(w);fout()};document.head.append(s)})}
+const FOUT={2:'Deze link klopt niet.',5:'YouTube kan deze video hier niet afspelen.',100:'Deze video bestaat niet meer.',101:'Deze video mag alleen op YouTube zelf worden afgespeeld. Kies een andere versie.',150:'Deze video mag alleen op YouTube zelf worden afgespeeld. Kies een andere versie.',153:'YouTube weigert deze pagina (fout 153).'};
+let aanvraag=0;
+async function laad(id){const mijn=++aanvraag;await stop();if(mijn!==aanvraag)return;klaar=false;speelt=false;nr=id;tikken=[];ytShow=new Show();ytLicht=new Licht();ruw=-1;basisPos=vorigePos=0;
+  const b=boek[id],n=info(id);rooster=b?.anker!=null||n?.[3]?new Rooster(b?.bpm||n[3],b?.anker||0):null;
+  if(b?.stijl){inst.stijl=b.stijl;inst.verd=b.verd;inst.per=b.per;inst.pal=b.pal;const best=PAL[b.pal]&&b.pal!=='eigen';if(!best){if(b.pal==='eigen'||!combi.some(c=>'c:'+c.naam===b.pal)){inst.pal='eigen';if(geldig(b.kl))PAL.eigen=b.kl.map(c=>c.slice())}}
+    for(const k of['stijl','verd','per'])$(k).value=inst[k]}
+  teken();klaar=true;$('video').hidden=$('maatblok').hidden=$('pernr').hidden=false;$('zoek').value='';lijst();uitlegNr();
+  try{if(yt)yt.loadVideoById(id);else{nstatus('Speler laden…');await api();if(mijn!==aanvraag)return;yt=new YT.Player('speler',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,iv_load_policy:3,hl:'nl',origin:location.origin},
+    events:{onReady:()=>{uitlegNr();if(nr!==id)yt.loadVideoById(nr)},onStateChange:e=>staat(e.data),onError:e=>nstatus(FOUT[e.data]||'YouTube geeft fout '+e.data+'.')}})}}
+  catch(e){nstatus(e.message)}}
+function uitlegNr(){const b=boek[nr],t=info(nr)?.[0]||'';nstatus((t?t+'. ':'')+(b?.anker!=null?'Gelijkgezet op '+Math.round(rooster.bpm()*10)/10+' tellen per minuut.':'Druk op afspelen en tik mee op de tel.'))}
+function staat(c){const was=speelt;speelt=c===1;if(speelt){if(ctx)stop();ruw=-1;const t=yt.getVideoData?.().title;if(t&&!NRS.some(n=>n[2]===nr)&&!boek[nr]?.titel){(boek[nr]??={}).titel=t;schrijfBoek();uitlegNr()}}
+  else if(was){tikken=[];if(ch&&!test)stuur([0,0,0]);if(!test)toon([0,0,0])}
+  $('maat').textContent=speelt?'Speelt':c===3?'Laden…':'Gepauzeerd';$('uitleg').textContent=''}
+// getCurrentTime() loopt in sprongen; hier tussen de sprongen door rekenen
+function positie(){const t=nu(),v=yt?.getCurrentTime?.()||0,s=yt?.getPlaybackRate?.()||1,sch=basisPos+(t-basisT)*s;
+  if(ruw<0||Math.abs(v-sch)>.6){ruw=v;basisPos=v;basisT=t}
+  else if(v!==ruw){ruw=v;basisPos=sch+(v-sch)*.15;basisT=t}
+  return basisPos+(t-basisT)*s}
+$('tik').onclick=()=>{if(!speelt)return nstatus('Speel eerst het nummer af en tik dan mee.');const t=positie();if(tikken.length&&(t-tikken.at(-1)>2||t<tikken.at(-1)))tikken=[];if(tikken.length&&t-tikken.at(-1)<.2)return;tikken.push(t);
+  const b=boek[nr],bij=b?.begin!=null&&Math.abs(t-b.begin)>15,nodig=bij?4:8;
+  if(tikken.length<nodig)return nstatus('Nog '+(nodig-tikken.length)+' keer tikken…');
+  const u=uitTikken(tikken,tikken.basis??=b?{bpm:b.bpm,anker:b.anker,begin:b.begin}:null,info(nr)?.[3]);
+  if(!rooster)rooster=new Rooster(u.bpm,u.anker);else rooster.zet(u.bpm,u.anker);boek[nr]??={};Object.assign(boek[nr],{bpm:rooster.bpm(),anker:u.anker,begin:u.begin});bewaarNr();uitlegNr()};
+$('een').onclick=()=>{if(!speelt)return nstatus('Speel eerst het nummer af.');if(boek[nr]?.anker==null)return nstatus('Tik eerst 8 keer mee op de tel.');
+  const t=positie();rooster.anker+=Math.round((t-rooster.anker)/rooster.period)*rooster.period;boek[nr].anker=rooster.anker;schrijfBoek();nstatus('Het lichtblok begint nu op deze tel.')};
+$('opnieuw').onclick=()=>{if(!nr)return;tikken=[];if(boek[nr])for(const k of['bpm','anker','begin'])delete boek[nr][k];schrijfBoek();const n=info(nr);rooster=n?.[3]?new Rooster(n[3],0):null;uitlegNr()};
+let ytT=0;
+setInterval(()=>{if(!speelt||!nr)return;const p=positie(),t=p+inst.voor/1000;
+  if(Math.abs(p-vorigePos)>1){ytShow=new Show();ytLicht=new Licht();ytLicht.laatst=t;ytLicht.t=t}vorigePos=p;
+  const c=!rooster?palet()[0].map(v=>Math.round(v*.12*inst.hel/100)):inst.stijl==='show'?ytShow.kleur(t,rooster,palet(),inst.hel/100,inst.verd==='beurt'):ytLicht.kleur(t,rooster,palet(),+inst.per,inst.hel/100,inst.stijl==='concert');
+  if(!test){toon(c);if(ch)stuur(c,inst.stijl==='vloeiend'&&!ytLicht.puls)}
+  if(Math.abs(p-ytT)>.5){ytT=p;$('maat').textContent=rooster?Math.round(rooster.bpm())+' tellen per minuut':'Tempo nog onbekend';$('uitleg').textContent=boek[nr]?.anker!=null?'':'Nog niet gelijkgezet. Tik mee op de tel.'}},16);
+
+setInterval(()=>{if(!maat||!licht||klok===Infinity)return;const t=nu()-klok;
+  const c=inst.stijl==='show'?show.kleur(t+inst.voor/1000,maat,palet(),inst.hel/100,inst.verd==='beurt'):licht.kleur(t+inst.voor/1000,maat,palet(),+inst.per,inst.hel/100,inst.stijl==='concert');
+  if(!test){toon(c);if(ch)stuur(c,inst.stijl==='vloeiend'&&!licht.puls)}
+  if(t-txt>.25||t<txt){txt=t;$('vol').value=Math.min(1,maat.rms*5);const stil=maat.stil>maat.fr;
+    $('maat').textContent=maat.vast?Math.round(maat.bpm())+' tellen per minuut':stil?'Geen geluid':'Maat zoeken…';
+    $('uitleg').textContent=maat.vast?'':stil?'Zet de muziek harder of leg dit apparaat dichter bij de speaker.':'De lamp gloeit zacht tot de maat duidelijk is.'}},16);
+</script></body></html>
