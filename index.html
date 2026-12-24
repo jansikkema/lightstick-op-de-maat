@@ -14,7 +14,7 @@ button.h{background:var(--ac);color:#1b1028;border-color:var(--ac);font-weight:6
 select{width:100%}#rijtje{margin:12px 0}.kl{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.kl input{width:52px;height:44px;padding:0;border:0;background:none;cursor:pointer}.kl button{border:0;border-radius:0;min-width:44px;padding:0}
 #snel button{padding:8px 12px}#snel i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid #fff6}#naam{font:inherit;flex:1;min-width:150px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}#kstatus{min-height:1.5em;margin:8px 0 0}meter{width:100%;height:14px}#status{color:var(--tx);margin:10px 0 0}small{color:var(--mut)}
 .veld{font:inherit;width:100%;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
-#lijst{max-height:270px;overflow:auto;margin:8px 0}#lijst button{display:block;width:100%;text-align:left;margin-bottom:6px}#lijst small{display:block}#video{aspect-ratio:16/9;min-height:200px;width:100%;margin:12px 0;background:#000}#video iframe{width:100%;height:100%;border:0;display:block}
+#lijst{max-height:340px;overflow:auto;margin:8px 0}.nr{display:flex;gap:6px;margin-bottom:6px}.nrk{flex:1;min-width:0;text-align:left}.nr[aria-current] .nrk{border-color:var(--ac)}.ster{flex:none;width:48px;padding:0;font-size:1.3rem;color:var(--ac)}#groep{margin:10px 0}#groep button{padding:8px 12px}#groep button[aria-pressed=true]{background:var(--ac);color:#1b1028;border-color:var(--ac)}.vink{display:flex;align-items:center;gap:10px;min-height:44px}.vink input{width:22px;height:22px;accent-color:var(--ac)}#lijst small{display:block}#video{aspect-ratio:16/9;min-height:200px;width:100%;margin:12px 0;background:#000}#video iframe{width:100%;height:100%;border:0;display:block}
 #tik{width:100%;min-height:72px;touch-action:manipulation}#een,#opnieuw{touch-action:manipulation}a{color:var(--ac)}summary{min-height:44px;padding:10px 0;cursor:pointer}[hidden]{display:none!important}</style></head><body><main>
 <h1>Lightstick op de maat</h1><p>Voor de BTS lightstick Ver. 4. Kies een nummer op YouTube en de lamp speelt mee.</p>
 <div id="bol" role="img" aria-label="Voorbeeld van de kleur"></div>
@@ -24,13 +24,19 @@ select{width:100%}#rijtje{margin:12px 0}.kl{display:flex;border:1px solid var(--
 <div class="rij"><button class="h" id="verbind">Verbind lightstick</button><button id="kleuren" disabled>Test rood, groen, blauw</button></div>
 <p id="status" role="status">Niet verbonden. Zonder lightstick zie je de kleur hierboven.</p></section>
 <section><h2>2. Nummer kiezen</h2>
-<label for="zoek">Zoek een nummer of plak een YouTube-link</label><input id="zoek" type="search" class="veld" autocomplete="off" placeholder="Bijvoorbeeld: Butter">
+<label for="zoek">Zoek een nummer</label><input id="zoek" type="search" class="veld" autocomplete="off" placeholder="Bijvoorbeeld: Butter">
+<div id="groep" class="rij" role="group" aria-label="Lijst kiezen"></div>
 <div id="lijst" role="group" aria-label="Gevonden nummers"></div>
 <div id="video" hidden><div id="speler"></div></div><p id="nstatus" role="status"></p>
 <div id="maatblok" hidden><h2>Gelijkzetten met de muziek</h2>
 <p>Doe dit één keer per nummer. Tik 8 keer mee op de tel. Loopt de lamp later in het nummer uit de pas, tik dan daar nog eens 4 keer mee.</p>
 <button class="h" id="tik">Tik mee op de tel</button><div class="rij" style="margin-top:8px"><button id="een">Dit is tel 1</button><button id="opnieuw">Begin opnieuw</button></div>
 <p style="margin-top:8px"><small>"Dit is tel 1" bepaalt waar een lichtblok begint. Tik erop op de eerste tel van een couplet of refrein.</small></p></div>
+<label class="vink"><input type="checkbox" id="door"> Speel na afloop het volgende nummer uit de lijst</label>
+<details><summary>Afspeellijst of ander nummer toevoegen</summary>
+<p>Maak in YouTube een afspeellijst met jullie nummers en zet hem op Openbaar of Verborgen. Tik op Delen, kopieer de link en plak hem hier. Dat hoeft maar één keer. Een link van één nummer werkt ook.</p>
+<label for="link">YouTube-link</label><div class="rij"><input id="link" class="veld" style="flex:1;width:auto;min-width:160px" type="url" autocomplete="off" placeholder="https://"><button id="voegtoe">Voeg toe</button></div>
+<p id="lstatus" role="status"></p></details>
 <details><summary>Muziek van een ander apparaat volgen</summary><p>De microfoon luistert dan mee en zoekt zelf de maat.</p>
 <div class="rij"><button id="mic">Start microfoon</button><button id="proef">Speel testritme</button></div>
 <label for="vol">Geluid dat binnenkomt</label><meter id="vol" min="0" max="1" value="0"></meter></details></section>
@@ -256,14 +262,43 @@ function bewaarNr(){const b=boek[nr]||(boek[nr]={});Object.assign(b,{stijl:inst.
 function schrijfBoek(){try{localStorage.lightstickNummers=JSON.stringify(boek)}catch{}}
 const linkId=s=>{const m=s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/);return m&&m[1]};
 const kaal=s=>s.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N} ]/gu,'');
-function lijst(){const q=$('zoek').value.trim(),id=linkId(q),L=$('lijst');L.replaceChildren();
-  const knop=(titel,sub,doel)=>{const b=document.createElement('button'),k=document.createElement('small');b.append(titel);k.textContent=sub;b.append(k);b.onclick=()=>laad(doel);L.append(b)};
-  if(id)return knop(info(id)?.[0]||'Speel deze YouTube-video',info(id)?.[1]||'Eigen link',id);
-  const eigen=Object.keys(boek).filter(i=>boek[i].titel&&!NRS.some(n=>n[2]===i)).map(info),alle=[...eigen,...NRS],w=kaal(q).split(' ').filter(Boolean);
-  const r=w.length?alle.filter(n=>{const x=kaal(n[0]+' '+n[1]);return w.every(y=>x.includes(y))}):[...Object.keys(boek).map(info).filter(Boolean).reverse()];
-  if(!r.length){const p=document.createElement('p');p.textContent=w.length?'Niets gevonden. Plak een YouTube-link om een ander nummer te gebruiken.':'Er staan '+NRS.length+' officiële video\'s in de lijst.';return L.append(p)}
-  for(const n of r.slice(0,40))knop(n[0]+(boek[n[2]]?.anker!=null?' ✓':''),n[1]+(boek[n[2]]?.anker!=null?' · gelijkgezet':''),n[2])}
+const lijstId=s=>s.match(/[?&]list=([\w-]+)/)?.[1];
+const mijn=id=>{const b=boek[id];return!!b&&b.mijn!==false&&!!(b.mijn||b.anker!=null||b.titel)};
+const mijnLijst=()=>Object.keys(boek).filter(mijn).map(info).filter(Boolean);
+let groep=mijnLijst().length?'Mijn lijst':'BTS',getoond=[],volgorde=[];
+const GROEPEN=['Mijn lijst',...new Set(NRS.map(n=>n[1]))];
+for(const g of GROEPEN){const b=document.createElement('button');b.textContent=g;b.onclick=()=>{groep=g;$('zoek').value='';lijst();$('lijst').scrollTop=0};$('groep').append(b)}
+function lijst(){const q=$('zoek').value.trim(),L=$('lijst'),w=kaal(q).split(' ').filter(Boolean),plek=L.scrollTop;L.replaceChildren();
+  for(const b of $('groep').children)b.setAttribute('aria-pressed',!w.length&&b.textContent===groep);
+  const ids=new Set(NRS.map(n=>n[2])),alle=[...mijnLijst().filter(n=>!ids.has(n[2])),...NRS];
+  const r=w.length?alle.filter(n=>{const x=kaal(n[0]+' '+n[1]);return w.every(y=>x.includes(y))}):groep==='Mijn lijst'?mijnLijst():NRS.filter(n=>n[1]===groep);
+  getoond=r.map(n=>n[2]);
+  if(!r.length){const p=document.createElement('p');p.textContent=w.length?'Niets gevonden. Voeg het nummer hieronder toe met een YouTube-link.':'Nog leeg. Tik bij een nummer op de ster, of voeg hieronder een afspeellijst toe.';return L.append(p)}
+  for(const n of r){const id=n[2],d=document.createElement('div'),b=document.createElement('button'),k=document.createElement('small'),st=document.createElement('button');d.className='nr';if(id===nr)d.setAttribute('aria-current','true');
+    b.className='nrk';k.textContent=n[1]+(boek[id]?.anker!=null?' · gelijkgezet ✓':'');b.append(n[0],k);b.onclick=()=>{volgorde=getoond.slice();laad(id)};
+    st.className='ster';const m=mijn(id);st.textContent=m?'★':'☆';st.setAttribute('aria-label',(m?'Haal uit':'Zet in')+' mijn lijst: '+n[0]);st.onclick=()=>{(boek[id]??={}).mijn=!m;schrijfBoek();lijst()};
+    d.append(b,st);L.append(d)}L.scrollTop=plek}
 $('zoek').oninput=lijst;lijst();
+$('door').checked=localStorage.lightstickDoor!=='0';$('door').onchange=()=>{try{localStorage.lightstickDoor=$('door').checked?'1':'0'}catch{}};
+// ---- afspeellijst inlezen: een tijdelijke speler geeft de nummers, YouTube geeft de titels ----
+async function leesLijst(id){await api();const h=document.createElement('div'),d=document.createElement('div');h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:200px';h.setAttribute('aria-hidden','true');h.append(d);document.body.append(h);let y;
+  try{return await new Promise((ok,nee)=>{const mis=()=>nee(new Error('Deze afspeellijst is niet te openen. Zet hem in YouTube op Openbaar of Verborgen en probeer het opnieuw.')),w=setTimeout(mis,15000);
+    const kijk=()=>{const l=y.getPlaylist?.();if(l?.length){clearTimeout(w);ok(l.slice())}};
+    y=new YT.Player(d,{host:'https://www.youtube-nocookie.com',width:200,height:200,playerVars:{playsinline:1,origin:location.origin},events:{onReady:()=>y.cuePlaylist({listType:'playlist',list:id}),onStateChange:kijk,onError:()=>{kijk();clearTimeout(w);mis()}}})})}
+  finally{try{y?.destroy()}catch{}h.remove()}}
+async function titel(id){try{const a=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if([400,401,403,404].includes(a.status))return null;return(await a.json()).title||'Video '+id}catch{return'Video '+id}}
+async function voegToe(ids){let klaarN=0,over=0,erbij=0;const uit=new Map(),rij=[...new Set(ids)],wachtrij=rij.slice();
+  await Promise.all(Array.from({length:5},async()=>{for(let id;(id=wachtrij.shift());){uit.set(id,NRS.some(n=>n[2]===id)||boek[id]?.titel?true:await titel(id));$('lstatus').textContent=`Titels ophalen: ${++klaarN} van ${rij.length}`}}));
+  for(const id of rij){const t=uit.get(id);if(t===null){over++;continue}if(!mijn(id))erbij++;const b=boek[id]??={};b.mijn=true;if(t!==true)b.titel=t}
+  schrijfBoek();groep='Mijn lijst';$('zoek').value='';lijst();
+  $('lstatus').textContent=(erbij===1?'1 nummer toegevoegd':erbij+' nummers toegevoegd')+' aan Mijn lijst.'+(over?' '+over+(over===1?' video is':' video\'s zijn')+' overgeslagen, want die mag je niet buiten YouTube afspelen.':'')}
+$('voegtoe').onclick=async()=>{const s=$('link').value.trim(),l=lijstId(s),v=linkId(s),st=$('lstatus');
+  if(!l&&!v)return st.textContent='Dit is geen YouTube-link van een nummer of afspeellijst.';
+  if(l&&/^(WL|LL|RD)/.test(l)&&!v)return st.textContent='Deze lijst is privé of een automatische mix. Maak een eigen afspeellijst.';
+  $('voegtoe').disabled=true;st.textContent='Bezig…';
+  try{await voegToe(l&&!/^(WL|LL|RD)/.test(l)?await leesLijst(l):[v]);$('link').value=''}catch(e){st.textContent=e.message}
+  $('voegtoe').disabled=false};
+function volgende(){const i=volgorde.indexOf(nr);if($('door').checked&&i>=0&&i<volgorde.length-1)laad(volgorde[i+1])}
 function api(){return apiP??=new Promise((ok,nee)=>{const s=document.createElement('script'),fout=()=>{apiP=null;s.remove();nee(new Error('YouTube is niet bereikbaar. Controleer je internet.'))};const w=setTimeout(fout,15000);
   window.onYouTubeIframeAPIReady=()=>{clearTimeout(w);ok()};s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{clearTimeout(w);fout()};document.head.append(s)})}
 const FOUT={2:'Deze link klopt niet.',5:'YouTube kan deze video hier niet afspelen.',100:'Deze video bestaat niet meer.',101:'Deze video mag alleen op YouTube zelf worden afgespeeld. Kies een andere versie.',150:'Deze video mag alleen op YouTube zelf worden afgespeeld. Kies een andere versie.',153:'YouTube weigert deze pagina (fout 153).'};
@@ -272,14 +307,14 @@ async function laad(id){const mijn=++aanvraag;await stop();if(mijn!==aanvraag)re
   const b=boek[id],n=info(id);rooster=b?.anker!=null||n?.[3]?new Rooster(b?.bpm||n[3],b?.anker||0):null;
   if(b?.stijl){inst.stijl=b.stijl;inst.verd=b.verd;inst.per=b.per;inst.pal=b.pal;const best=PAL[b.pal]&&b.pal!=='eigen';if(!best){if(b.pal==='eigen'||!combi.some(c=>'c:'+c.naam===b.pal)){inst.pal='eigen';if(geldig(b.kl))PAL.eigen=b.kl.map(c=>c.slice())}}
     for(const k of['stijl','verd','per'])$(k).value=inst[k]}
-  teken();klaar=true;$('video').hidden=$('maatblok').hidden=$('pernr').hidden=false;$('zoek').value='';lijst();uitlegNr();
+  teken();klaar=true;$('video').hidden=$('maatblok').hidden=$('pernr').hidden=false;lijst();uitlegNr();
   try{if(yt)yt.loadVideoById(id);else{nstatus('Speler laden…');await api();if(mijn!==aanvraag)return;yt=new YT.Player('speler',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:id,playerVars:{playsinline:1,rel:0,iv_load_policy:3,hl:'nl',origin:location.origin},
     events:{onReady:()=>{uitlegNr();if(nr!==id)yt.loadVideoById(nr)},onStateChange:e=>staat(e.data),onError:e=>nstatus(FOUT[e.data]||'YouTube geeft fout '+e.data+'.')}})}}
   catch(e){nstatus(e.message)}}
 function uitlegNr(){const b=boek[nr],t=info(nr)?.[0]||'';nstatus((t?t+'. ':'')+(b?.anker!=null?'Gelijkgezet op '+Math.round(rooster.bpm()*10)/10+' tellen per minuut.':'Druk op afspelen en tik mee op de tel.'))}
-function staat(c){const was=speelt;speelt=c===1;if(speelt){if(ctx)stop();ruw=-1;const t=yt.getVideoData?.().title;if(t&&!NRS.some(n=>n[2]===nr)&&!boek[nr]?.titel){(boek[nr]??={}).titel=t;schrijfBoek();uitlegNr()}}
+function staat(c){const was=speelt;speelt=c===1;if(speelt){if(ctx)stop();ruw=-1;const t=yt.getVideoData?.().title;if(t&&!NRS.some(n=>n[2]===nr)&&!boek[nr]?.titel){(boek[nr]??={}).titel=t;schrijfBoek();uitlegNr();lijst()}}
   else if(was){tikken=[];if(ch&&!test)stuur([0,0,0]);if(!test)toon([0,0,0])}
-  $('maat').textContent=speelt?'Speelt':c===3?'Laden…':'Gepauzeerd';$('uitleg').textContent=''}
+  if(c===0)return volgende();$('maat').textContent=speelt?'Speelt':c===3?'Laden…':'Gepauzeerd';$('uitleg').textContent=''}
 // getCurrentTime() loopt in sprongen; hier tussen de sprongen door rekenen
 function positie(){const t=nu(),v=yt?.getCurrentTime?.()||0,s=yt?.getPlaybackRate?.()||1,sch=basisPos+(t-basisT)*s;
   if(ruw<0||Math.abs(v-sch)>.6){ruw=v;basisPos=v;basisT=t}
@@ -289,7 +324,7 @@ $('tik').onclick=()=>{if(!speelt)return nstatus('Speel eerst het nummer af en ti
   const b=boek[nr],bij=b?.begin!=null&&Math.abs(t-b.begin)>15,nodig=bij?4:8;
   if(tikken.length<nodig)return nstatus('Nog '+(nodig-tikken.length)+' keer tikken…');
   const u=uitTikken(tikken,tikken.basis??=b?{bpm:b.bpm,anker:b.anker,begin:b.begin}:null,info(nr)?.[3]);
-  if(!rooster)rooster=new Rooster(u.bpm,u.anker);else rooster.zet(u.bpm,u.anker);boek[nr]??={};Object.assign(boek[nr],{bpm:rooster.bpm(),anker:u.anker,begin:u.begin});bewaarNr();uitlegNr()};
+  if(!rooster)rooster=new Rooster(u.bpm,u.anker);else rooster.zet(u.bpm,u.anker);boek[nr]??={};if(boek[nr].mijn===false)delete boek[nr].mijn;Object.assign(boek[nr],{bpm:rooster.bpm(),anker:u.anker,begin:u.begin});bewaarNr();uitlegNr();lijst()};
 $('een').onclick=()=>{if(!speelt)return nstatus('Speel eerst het nummer af.');if(boek[nr]?.anker==null)return nstatus('Tik eerst 8 keer mee op de tel.');
   const t=positie();rooster.anker+=Math.round((t-rooster.anker)/rooster.period)*rooster.period;boek[nr].anker=rooster.anker;schrijfBoek();nstatus('Het lichtblok begint nu op deze tel.')};
 $('opnieuw').onclick=()=>{if(!nr)return;tikken=[];if(boek[nr])for(const k of['bpm','anker','begin'])delete boek[nr][k];schrijfBoek();const n=info(nr);rooster=n?.[3]?new Rooster(n[3],0):null;uitlegNr()};
